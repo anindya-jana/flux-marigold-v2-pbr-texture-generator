@@ -11,9 +11,11 @@ import mimetypes
 import os
 import random
 import re
+import shlex
 import socket
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -44,9 +46,14 @@ CUSTOM_WORKFLOW_MAP = {
     "bark": "custom_bark_pbr_api.json",
     "leaf": "custom_leaf_pbr_api.json",
 }
-VENV_PYTHON = os.path.join(COMFY_ROOT, ".venv", "bin", "python")
+VENV_PYTHON = os.path.join(
+    COMFY_ROOT,
+    ".venv",
+    "Scripts" if os.name == "nt" else "bin",
+    "python.exe" if os.name == "nt" else "python",
+)
 MAIN_PY = os.path.join(COMFY_ROOT, "main.py")
-COMFY_LOG_PATH = "/tmp/comfyui_flux3_web_backend.log"
+COMFY_LOG_PATH = os.path.join(tempfile.gettempdir(), "comfyui_flux3_web_backend.log")
 
 RESOLUTIONS = {
     "1:1": (1024, 1024),
@@ -686,7 +693,8 @@ class FluxBackend:
             return
         job["stage"] = "starting"
         self._stop_comfy_proc()
-        py_exe = VENV_PYTHON if os.path.exists(VENV_PYTHON) else "python3"
+        py_exe = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
+        extra_args = shlex.split(os.environ.get("COMFYUI_EXTRA_ARGS", ""), posix=(os.name != "nt"))
         cmd = [
             py_exe,
             MAIN_PY,
@@ -695,15 +703,21 @@ class FluxBackend:
             "--port",
             str(self.comfy_port),
             "--disable-auto-launch",
+            *extra_args,
         ]
         LOG.info("Launching ComfyUI backend on %s (log: %s)", self.comfy_base, COMFY_LOG_PATH)
         self.comfy_log_fh = open(COMFY_LOG_PATH, "w", encoding="utf-8")
+        popen_kwargs = (
+            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+            if os.name == "nt"
+            else {"start_new_session": True}
+        )
         self.comfy_proc = subprocess.Popen(
             cmd,
             cwd=COMFY_ROOT,
             stdout=self.comfy_log_fh,
             stderr=subprocess.STDOUT,
-            start_new_session=True,
+            **popen_kwargs,
         )
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:

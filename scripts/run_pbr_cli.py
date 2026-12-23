@@ -10,18 +10,25 @@ import argparse
 import json
 import os
 import random
+import shlex
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 COMFY_ROOT = os.path.realpath(os.environ.get("COMFYUI_DIR") or os.path.dirname(os.path.realpath(__file__)))
-VENV_PYTHON = os.path.join(COMFY_ROOT, ".venv", "bin", "python")
+VENV_PYTHON = os.path.join(
+    COMFY_ROOT,
+    ".venv",
+    "Scripts" if os.name == "nt" else "bin",
+    "python.exe" if os.name == "nt" else "python",
+)
 MAIN_PY = os.path.join(COMFY_ROOT, "main.py")
 WORKFLOWS_DIR = os.path.join(COMFY_ROOT, "workflows")
-SERVER_LOG = "/tmp/comfyui_flux3_pbr_cli.log"
+SERVER_LOG = os.path.join(tempfile.gettempdir(), "comfyui_flux3_pbr_cli.log")
 
 RES_SIZES = {"1k": 1024, "2k": 2048, "4k": 4096}
 SAVE_NODES = {
@@ -72,15 +79,21 @@ def start_server(base):
     host = parsed.hostname or "127.0.0.1"
     port = parsed.port or 8188
     py_exe = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
-    cmd = [py_exe, MAIN_PY, "--listen", host, "--port", str(port), "--disable-auto-launch"]
+    extra_args = shlex.split(os.environ.get("COMFYUI_EXTRA_ARGS", ""), posix=(os.name != "nt"))
+    cmd = [py_exe, MAIN_PY, "--listen", host, "--port", str(port), "--disable-auto-launch", *extra_args]
     print(f"[pbr-cli] starting ComfyUI server on {base} (log: {SERVER_LOG})", flush=True)
     log_fh = open(SERVER_LOG, "w", encoding="utf-8")
+    popen_kwargs = (
+        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+        if os.name == "nt"
+        else {"start_new_session": True}
+    )
     proc = subprocess.Popen(
         cmd,
         cwd=COMFY_ROOT,
         stdout=log_fh,
         stderr=subprocess.STDOUT,
-        start_new_session=True,
+        **popen_kwargs,
     )
     deadline = time.time() + 180
     while time.time() < deadline:
