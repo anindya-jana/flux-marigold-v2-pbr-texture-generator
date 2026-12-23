@@ -1,0 +1,8 @@
+# Additional Python dependencies on top of ComfyUI's own requirements.txt
+aiohttp>=3.9
+numpy>=1.26
+pillow>=10.0
+timm>=1.0
+transformers>=4.45
+safetensors>=0.4
+einops

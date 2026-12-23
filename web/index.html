@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FLUX 3 Studio</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --card: #16181f;
+      --card-2: #1e212b;
+      --border: #2a2e3b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+    button, input, textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      background: rgba(12, 13, 16, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .btn-clean {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      min-height: 28px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn-clean:active { background: rgba(245, 158, 11, 0.28); }
+    .btn-clean:disabled { opacity: 0.45; cursor: not-allowed; }
+    .checker-bg {
+      background-color: #1c1f26 !important;
+      background-image:
+        linear-gradient(45deg, #272b36 25%, transparent 25%),
+        linear-gradient(-45deg, #272b36 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #272b36 75%),
+        linear-gradient(-45deg, transparent 75%, #272b36 75%) !important;
+      background-size: 20px 20px !important;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0 !important;
+    }
+    .transparent-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .auto-hint {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .opt-badge {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(68px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(12px);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(22, 24, 31, 0.96);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .pill.ok .dot { background: var(--ok); }
+    .pill.busy .dot { background: var(--accent); animation: pulse 1.1s infinite; }
+    .pill.off .dot { background: var(--danger); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    /* Main Container */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 14px calc(86px + var(--safe-bottom));
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Preview / Progress Card */
+    .preview-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .preview-empty {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--muted);
+      gap: 6px;
+    }
+    .preview-empty strong { color: var(--text); font-size: 16px; }
+    .preview-media {
+      position: relative;
+      background: #07080a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 62dvh;
+    }
+    .preview-media img {
+      display: block;
+      width: 100%;
+      max-height: 62dvh;
+      object-fit: contain;
+      cursor: pointer;
+    }
+    .preview-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+    .preview-caption {
+      font-size: 13px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-mini.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .mode-switch.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .custom-upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .custom-file-input {
+      width: 100%;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .custom-preview-img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: var(--card-2);
+      align-self: center;
+      display: none;
+    }
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .mode-btn {
+      min-height: 40px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .preset-strip, .map-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 8px;
+      scrollbar-width: none;
+    }
+    .preset-strip::-webkit-scrollbar, .map-tabs::-webkit-scrollbar { display: none; }
+    .map-tabs {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+    .modal-scroll .map-tabs {
+      padding: 0 0 12px;
+      border-top: none;
+      background: transparent;
+    }
+    .preset-chip, .map-tab {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .map-tab.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .select-input {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .h-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(12, 13, 16, 0.82);
+      border: 1px solid rgba(59, 130, 246, 0.65);
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .progress-box {
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .progress-stage { color: var(--text); font-size: 15px; }
+    .progress-time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.indeterminate {
+      width: 38%;
+      animation: slideIndet 1.3s ease-in-out infinite;
+    }
+    @keyframes slideIndet {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .progress-sub {
+      font-size: 13px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Prompt Input */
+    .prompt-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .clear-btn {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 4px 8px;
+      min-height: 32px;
+      border-radius: 8px;
+    }
+    .clear-btn:active { background: var(--card-2); }
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      max-height: 220px;
+      resize: none;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    textarea:focus, input[type="number"]:focus, input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* Aspect Ratio Strip */
+    .ratio-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .ratio-strip::-webkit-scrollbar { display: none; }
+    .ratio-pill {
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 56px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .ratio-pill.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Collapsible Options */
+    details.options {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    details.options summary {
+      list-style: none;
+      padding: 12px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    details.options summary::-webkit-details-marker { display: none; }
+    details.options[open] summary { border-bottom: 1px solid var(--border); color: var(--text); }
+    .options-grid {
+      padding: 12px 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+    .opt-row label { font-size: 15px; }
+    .opt-sub { font-size: 12px; color: var(--muted); display: block; }
+    .num-input {
+      width: 120px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-align: right;
+      font-size: 16px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 30px;
+      flex: 0 0 auto;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary:active { background: var(--accent-hover); }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Recent Strip */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 4px 2px 10px;
+    }
+    .link-btn {
+      color: #60a5fa;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 4px;
+    }
+    .recent-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .recent-strip::-webkit-scrollbar { display: none; }
+    .recent-thumb {
+      flex: 0 0 92px;
+      height: 92px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0;
+    }
+    .recent-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* History Tab */
+    .search-bar {
+      position: sticky;
+      top: calc(56px + var(--safe-top));
+      z-index: 10;
+      background: var(--bg);
+      padding: 4px 0 12px;
+    }
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      font-size: 16px;
+    }
+    .btn-delete-all {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      white-space: nowrap;
+    }
+    .btn-delete-all:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .history-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 840px) {
+      .history-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .h-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+    }
+    .h-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #08090c;
+      overflow: hidden;
+    }
+    .h-del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(12, 13, 16, 0.78);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .h-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .h-body {
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+    .h-prompt {
+      font-size: 13px;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .h-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(22, 24, 31, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+    .nav-btn {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-btn.active {
+      color: #fff;
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    /* Full-Screen Detail Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+    }
+    .modal.open { display: flex; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .modal-title { font-weight: 700; font-size: 16px; }
+    .modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 0 12px;
+    }
+    .modal-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .modal-img-wrap {
+      background: #050608;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .modal-img-wrap img {
+      max-width: 100%;
+      max-height: 58dvh;
+      object-fit: contain;
+      display: inline-block;
+    }
+    .modal-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .modal-prompt-text {
+      font-size: 15px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 8px;
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+    .act-btn {
+      min-height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .act-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .act-btn.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>FLUX</span>
+      <span class="brand-tag">Blender PBR</span>
+    </div>
+    <div class="header-meta">
+      <span id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Connecting</span></span>
+      <span id="vramPill" class="pill" style="display:none;">-- / --G</span>
+      <button type="button" id="cleanMemBtn" class="btn-clean" title="Unload models from GPU VRAM">Clean Mem</button>
+      <span id="countPill" class="pill">0 saved</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- CREATE TAB -->
+    <section id="tabCreate" class="tab-panel active">
+      <div class="card preview-card" id="previewCard">
+        <div class="preview-empty" id="previewEmpty">
+          <strong>Ready to generate</strong>
+          <span>Enter a prompt below and tap Generate.</span>
+        </div>
+        <div class="progress-box" id="progressBox" style="display:none;">
+          <div class="progress-top">
+            <span class="progress-stage" id="progressStage">Preparing…</span>
+            <span class="progress-time" id="progressTime">0.0s</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill indeterminate" id="progressFill"></div>
+          </div>
+          <div class="progress-sub" id="progressPrompt"></div>
+        </div>
+        <div id="previewResult" style="display:none;">
+          <div class="preview-media" id="previewMediaWrap">
+            <img id="previewImg" alt="Generated image" />
+          </div>
+          <div class="map-tabs" id="previewMapTabs" style="display:none;"></div>
+          <div class="preview-footer">
+            <div class="preview-caption" id="previewCaption"></div>
+            <div class="preview-actions">
+              <a id="previewDownload" class="btn-mini" download>Save PNG</a>
+              <a id="previewZipBtn" class="btn-mini" style="display:none;" download>Blender ZIP</a>
+              <button type="button" id="previewDeleteBtn" class="btn-mini danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorBanner" class="error-banner" style="display:none;"></div>
+
+      <form class="card" id="genForm">
+        <div class="mode-switch cols-3">
+          <button type="button" class="mode-btn active" id="modeImageBtn" data-kind="image">Image</button>
+          <button type="button" class="mode-btn" id="modePbrBtn" data-kind="pbr">Blender PBR</button>
+          <button type="button" class="mode-btn" id="modeCustomBtn" data-kind="custom">From Image</button>
+        </div>
+
+        <div id="modelSectionWrap">
+          <div class="field-label" style="margin-bottom:5px;">Generator Model</div>
+          <div class="mode-switch" id="modelSwitch" style="margin-bottom:12px;">
+            <button type="button" class="mode-btn active" id="modelFlux3Btn" data-model="flux3">FLUX 3 Klein</button>
+            <button type="button" class="mode-btn" id="modelFlux2Btn" data-model="flux2">FLUX.2 [dev] 32B</button>
+          </div>
+        </div>
+
+        <div id="customUploadWrap" style="display:none;">
+          <div class="field-label" style="margin-bottom:5px;">Material Type</div>
+          <div class="mode-switch" id="customMatSwitch" style="margin-bottom:10px;">
+            <button type="button" class="mode-btn active" id="customBarkBtn" data-mat="bark">Bark (4 Maps + 2×2)</button>
+            <button type="button" class="mode-btn" id="customLeafBtn" data-mat="leaf">Leaf / Cutout (6 Maps)</button>
+          </div>
+
+          <div class="custom-upload-box">
+            <label class="field-label" for="customFileInput">Upload Bark / Leaf Photo</label>
+            <input type="file" id="customFileInput" class="custom-file-input" accept="image/*" />
+            <img id="customPreviewImg" class="custom-preview-img" alt="Selected input preview" />
+            <div class="field-label" style="margin-top:4px;opacity:0.75;">— OR paste an internet image URL —</div>
+            <input type="url" id="customUrlInput" class="text-input" placeholder="https://example.com/tree-bark.jpg" />
+          </div>
+
+          <div class="prompt-wrap" style="margin-bottom:12px;">
+            <label class="field-label" for="customLabelInput" style="display:block;margin-bottom:5px;">Material Name (optional)</label>
+            <input type="text" id="customLabelInput" class="text-input" placeholder="e.g. Oak Bark Photo, Maple Leaf Scan..." />
+          </div>
+        </div>
+
+        <div id="pbrPresetsWrap" style="display:none;">
+          <div class="field-label" style="margin-bottom:2px;">Tree Material Presets</div>
+          <div class="preset-strip" id="presetStrip">
+            <button type="button" class="preset-chip" data-prompt="deeply furrowed weathered white oak tree bark with vertical ridges and subtle lichen">Oak Bark</button>
+            <button type="button" class="preset-chip" data-prompt="peeling chalk-white silver birch tree bark with horizontal dark lenticels and papery curls">Birch Bark</button>
+            <button type="button" class="preset-chip" data-prompt="thick plated reddish-brown scots pine tree bark with scaly fissures">Pine Bark</button>
+            <button type="button" class="preset-chip" data-transparent="1" data-prompt="single isolated green oak tree leaf with crisp midrib, lateral veins, petiole stem, and lobed edges">Single Leaf (RGBA)</button>
+            <button type="button" class="preset-chip" data-transparent="1" data-prompt="isolated botanical cluster of 7 green maple leaves on a thin woody twig with crisp veins and serrated edges">Leaf Cluster (RGBA)</button>
+            <button type="button" class="preset-chip" data-transparent="1" data-prompt="botanical atlas of 5 separate non-overlapping bare woody tree twigs and small forked branches arranged neatly in rows with generous white space between each twig">Twig Atlas (RGBA)</button>
+            <button type="button" class="preset-chip" data-transparent="1" data-prompt="isolated botanical cluster of ripe oak acorns in textured woody cupules on a short stem">Tree Fruit / Blossom (RGBA)</button>
+          </div>
+        </div>
+
+        <div class="prompt-wrap" id="promptWrap">
+          <div class="prompt-header">
+            <label class="field-label" for="promptInput">Prompt</label>
+            <button type="button" class="clear-btn" id="clearPromptBtn">Clear</button>
+          </div>
+          <textarea
+            id="promptInput"
+            placeholder="Describe what you want to see (e.g. a golden retriever wearing sunglasses on a sunny beach)..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="transparent-box" id="transparentBox">
+          <div>
+            <label for="transparentToggle" style="font-size:14px;font-weight:600;">
+              Transparent Background (RGBA)
+              <span id="autoLeavesHint" class="auto-hint" style="display:none;">Auto-ON for leaves</span>
+            </label>
+            <span class="opt-sub">BiRefNet HR cutout + edge bleed (leaves, foliage cards, props)</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="transparentToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="imageRatioWrap">
+          <div class="field-label" style="margin-bottom:6px;">Aspect Ratio</div>
+          <div class="ratio-strip" id="ratioStrip">
+            <button type="button" class="ratio-pill active" data-ratio="1:1">1:1</button>
+            <button type="button" class="ratio-pill" data-ratio="3:4">3:4</button>
+            <button type="button" class="ratio-pill" data-ratio="4:3">4:3</button>
+            <button type="button" class="ratio-pill" data-ratio="9:16">9:16</button>
+            <button type="button" class="ratio-pill" data-ratio="16:9">16:9</button>
+            <button type="button" class="ratio-pill" data-ratio="2:3">2:3</button>
+            <button type="button" class="ratio-pill" data-ratio="3:2">3:2</button>
+          </div>
+        </div>
+
+        <div id="pbrResWrap" style="display:none;">
+          <div class="field-label" style="margin-bottom:6px;" id="pbrResLabel">Texture Resolution (Blender Seamless PBR)</div>
+          <div class="ratio-strip" id="pbrResStrip">
+            <button type="button" class="ratio-pill active" data-res="4k">4K (4096)</button>
+            <button type="button" class="ratio-pill" data-res="2k">2K (2048)</button>
+            <button type="button" class="ratio-pill" data-res="1k">1K (1024)</button>
+          </div>
+        </div>
+
+        <details class="options">
+          <summary>
+            <span>Options</span>
+            <span id="optionsSummary" style="font-weight:400;">Upsampler ON · 16 steps</span>
+          </summary>
+          <div class="options-grid">
+            <div class="opt-row" id="optUpsampleRow">
+              <div>
+                <label for="upsampleToggle">Prompt Upsampler</label>
+                <span class="opt-sub">Expands short prompts into detailed scenes</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="upsampleToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="opt-row" id="optNormalRow" style="display:none;">
+              <div>
+                <label for="normalFormatSelect">Normal Format</label>
+                <span class="opt-sub">Node Wrangler names · 16-bit Displacement</span>
+              </div>
+              <select id="normalFormatSelect" class="select-input">
+                <option value="opengl">OpenGL +Y (Blender)</option>
+                <option value="directx">DirectX -Y</option>
+              </select>
+            </div>
+            <div class="opt-row" id="optStepsRow">
+              <div>
+                <label for="stepsInput">Steps</label>
+                <span class="opt-sub">16 for FLUX 3 · 20 for FLUX.2 (4 – 50)</span>
+              </div>
+              <input type="number" id="stepsInput" class="num-input" value="16" min="4" max="50" />
+            </div>
+            <div class="opt-row" id="optSeedRow">
+              <div>
+                <label for="seedInput">Seed</label>
+                <span class="opt-sub">Blank for random</span>
+              </div>
+              <input type="number" id="seedInput" class="num-input" placeholder="Random" min="0" />
+            </div>
+          </div>
+        </details>
+
+        <button type="submit" class="btn-primary" id="generateBtn">Generate Image</button>
+      </form>
+
+      <div id="recentSection" style="display:none;">
+        <div class="section-title">
+          <span>Recent</span>
+          <button type="button" class="link-btn" id="viewAllBtn">See all</button>
+        </div>
+        <div class="recent-strip" id="recentStrip"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="tabHistory" class="tab-panel">
+      <div class="search-bar">
+        <div class="history-toolbar">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search prompts..." />
+          <button type="button" id="deleteAllBtn" class="btn-delete-all">Delete All</button>
+        </div>
+      </div>
+      <div id="historyGrid" class="history-grid"></div>
+      <div id="historyEmpty" class="empty-state" style="display:none;">No images found.</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="navCreate" data-tab="create">Create</button>
+    <button type="button" class="nav-btn" id="navHistory" data-tab="history">History</button>
+  </nav>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle">Generation</span>
+      <button type="button" class="modal-close" id="modalCloseBtn">Close</button>
+    </div>
+    <div class="modal-scroll">
+      <div class="modal-img-wrap" id="modalImgWrap">
+        <img id="modalImg" alt="Full image" />
+      </div>
+      <div class="map-tabs" id="modalMapTabs" style="display:none;"></div>
+      <div class="chips" id="modalChips"></div>
+      <div class="modal-section">
+        <div class="modal-prompt-head">
+          <span class="field-label">Prompt</span>
+          <button type="button" class="btn-mini" id="copyPromptBtn">Copy</button>
+        </div>
+        <div class="modal-prompt-text" id="modalPrompt"></div>
+      </div>
+      <details class="options" id="modalUpsampledWrap" style="display:none;">
+        <summary>
+          <span>Expanded Prompt</span>
+          <span>Tap to view</span>
+        </summary>
+        <div style="padding:12px 14px;" class="modal-prompt-text" id="modalUpsampled"></div>
+      </details>
+    </div>
+    <div class="modal-actions">
+      <a class="act-btn primary" id="modalDownloadBtn" download>Download</a>
+      <a class="act-btn" id="modalZipBtn" style="display:none;" download>Blender ZIP</a>
+      <button type="button" class="act-btn" id="modalReuseBtn">Reuse</button>
+      <button type="button" class="act-btn danger" id="modalDeleteBtn">Delete</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STAGE_LABELS = {
+        queued: "Queued…",
+        starting: "Starting ComfyUI…",
+        upsampling: "Expanding prompt…",
+        encoding: "Encoding prompt…",
+        sampling: "Sampling…",
+        seamless: "Seamless edge healing…",
+        marigold: "AI albedo & normals (Marigold V2)…",
+        upscaling_4k: "4K PBR upscale & maps…",
+        matting: "Removing background (BiRefNet HR)…",
+        saving: "Saving Blender maps…",
+        decoding: "Decoding image…",
+        done: "Done",
+      };
+
+      const MAP_LABELS = [
+        ["albedo", "Color"],
+        ["alpha", "Alpha"],
+        ["normal", "Normal (GL)"],
+        ["displacement", "Displacement"],
+        ["roughness", "Roughness"],
+        ["translucency", "Translucency"],
+        ["tile2x2", "2×2 Tile"],
+      ];
+
+      const BLENDER_SUFFIX = {
+        albedo: "Color",
+        alpha: "Alpha",
+        normal: "NormalGL",
+        displacement: "Displacement",
+        roughness: "Roughness",
+        translucency: "Translucency",
+        tile2x2: "Tile2x2",
+      };
+
+      const LEAF_RE = /\b(leaf|leaves|foliage|fern|ferns|frond|fronds|twig|twigs|petal|petals|ivy|clover|branch|branches|atlas|acorn|acorns|pinecone|pinecones|cone|cones|fruit|fruits|berry|berries|apple|apples|cherry|cherries|samara|samaras|catkin|catkins|chestnut|walnut|olive|olives|fig|figs|orange|pomegranate|blossom|flower|flowers|shrub|vine|vines)\b/i;
+
+      const state = {
+        tab: "create",
+        kind: "image",
+        model: "flux3",
+        customMat: "bark",
+        ratio: "1:1",
+        pbrRes: "4k",
+        previewMap: "albedo",
+        modalMap: "albedo",
+        activeJobId: localStorage.getItem("flux3_active_job_id") || null,
+        pollTimer: null,
+        isSubmitting: false,
+        isCleaningMem: false,
+        stepsManual: false,
+        transparentManualOverride: false,
+        historyItems: [],
+        recentItems: [],
+        historyTotal: 0,
+        totalSavedCount: 0,
+        currentModalItem: null,
+        previewItem: null,
+        searchTimer: null,
+        toastTimer: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      const statusPill = el("statusPill");
+      const statusText = el("statusText");
+      const vramPill = el("vramPill");
+      const cleanMemBtn = el("cleanMemBtn");
+      const countPill = el("countPill");
+      const toastEl = el("toast");
+      const tabCreate = el("tabCreate");
+      const tabHistory = el("tabHistory");
+      const navCreate = el("navCreate");
+      const navHistory = el("navHistory");
+
+      const previewEmpty = el("previewEmpty");
+      const progressBox = el("progressBox");
+      const progressStage = el("progressStage");
+      const progressTime = el("progressTime");
+      const progressFill = el("progressFill");
+      const progressPrompt = el("progressPrompt");
+      const previewResult = el("previewResult");
+      const previewMediaWrap = el("previewMediaWrap");
+      const previewImg = el("previewImg");
+      const previewMapTabs = el("previewMapTabs");
+      const previewCaption = el("previewCaption");
+      const previewDownload = el("previewDownload");
+      const previewZipBtn = el("previewZipBtn");
+      const previewDeleteBtn = el("previewDeleteBtn");
+      const errorBanner = el("errorBanner");
+
+      const genForm = el("genForm");
+      const modeImageBtn = el("modeImageBtn");
+      const modePbrBtn = el("modePbrBtn");
+      const modeCustomBtn = el("modeCustomBtn");
+      const modelSectionWrap = el("modelSectionWrap");
+      const customUploadWrap = el("customUploadWrap");
+      const customBarkBtn = el("customBarkBtn");
+      const customLeafBtn = el("customLeafBtn");
+      const customFileInput = el("customFileInput");
+      const customPreviewImg = el("customPreviewImg");
+      const customUrlInput = el("customUrlInput");
+      const customLabelInput = el("customLabelInput");
+      const promptWrap = el("promptWrap");
+      const transparentBox = el("transparentBox");
+      const normalFormatSelect = el("normalFormatSelect");
+      const optStepsRow = el("optStepsRow");
+      const optSeedRow = el("optSeedRow");
+      const modelFlux3Btn = el("modelFlux3Btn");
+      const modelFlux2Btn = el("modelFlux2Btn");
+      const pbrPresetsWrap = el("pbrPresetsWrap");
+      const presetStrip = el("presetStrip");
+      const promptInput = el("promptInput");
+      const clearPromptBtn = el("clearPromptBtn");
+      const transparentToggle = el("transparentToggle");
+      const autoLeavesHint = el("autoLeavesHint");
+      const imageRatioWrap = el("imageRatioWrap");
+      const ratioStrip = el("ratioStrip");
+      const pbrResWrap = el("pbrResWrap");
+      const pbrResLabel = el("pbrResLabel");
+      const pbrResStrip = el("pbrResStrip");
+      const optUpsampleRow = el("optUpsampleRow");
+      const optNormalRow = el("optNormalRow");
+      const upsampleToggle = el("upsampleToggle");
+      const stepsInput = el("stepsInput");
+      const seedInput = el("seedInput");
+      const optionsSummary = el("optionsSummary");
+      const generateBtn = el("generateBtn");
+
+      const recentSection = el("recentSection");
+      const recentStrip = el("recentStrip");
+      const viewAllBtn = el("viewAllBtn");
+
+      const searchInput = el("searchInput");
+      const deleteAllBtn = el("deleteAllBtn");
+      const historyGrid = el("historyGrid");
+      const historyEmpty = el("historyEmpty");
+
+      const detailModal = el("detailModal");
+      const modalCloseBtn = el("modalCloseBtn");
+      const modalImgWrap = el("modalImgWrap");
+      const modalImg = el("modalImg");
+      const modalMapTabs = el("modalMapTabs");
+      const modalChips = el("modalChips");
+      const modalPrompt = el("modalPrompt");
+      const copyPromptBtn = el("copyPromptBtn");
+      const modalUpsampledWrap = el("modalUpsampledWrap");
+      const modalUpsampled = el("modalUpsampled");
+      const modalDownloadBtn = el("modalDownloadBtn");
+      const modalZipBtn = el("modalZipBtn");
+      const modalReuseBtn = el("modalReuseBtn");
+      const modalDeleteBtn = el("modalDeleteBtn");
+
+      function makeMaterialSlug(prompt, id) {
+        const words = (prompt || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+        return words.slice(0, 5).join("_") || `material_${id}`;
+      }
+
+      function showToast(msg) {
+        clearTimeout(state.toastTimer);
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        state.toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+
+      function updateVramDisplay(usedMb, totalMb) {
+        if (usedMb == null || totalMb == null) {
+          vramPill.style.display = "none";
+          return;
+        }
+        vramPill.style.display = "inline-flex";
+        vramPill.textContent = `${(usedMb / 1024).toFixed(1)}/${Math.round(totalMb / 1024)}G`;
+      }
+
+      function updateCleanMemButton() {
+        const busy = state.isSubmitting || Boolean(state.activeJobId) || state.isCleaningMem;
+        cleanMemBtn.disabled = busy;
+        cleanMemBtn.textContent = state.isCleaningMem ? "Cleaning…" : "Clean Mem";
+      }
+
+      function autoResizePrompt() {
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(220, Math.max(88, promptInput.scrollHeight)) + "px";
+      }
+
+      function syncAutoLeavesFromPrompt() {
+        if (state.transparentManualOverride) return;
+        const isLeafPrompt = LEAF_RE.test(promptInput.value || "");
+        transparentToggle.checked = isLeafPrompt;
+        autoLeavesHint.style.display = isLeafPrompt ? "inline-block" : "none";
+        autoLeavesHint.textContent = "Auto-ON for leaves";
+        updatePbrResLabel();
+        updateOptionsSummary();
+      }
+
+      function updatePbrResLabel() {
+        if (state.kind === "custom") {
+          pbrResLabel.textContent = state.customMat === "leaf"
+            ? "Texture Resolution (Custom Leaf Cutout PBR)"
+            : "Texture Resolution (Custom Bark PBR)";
+        } else if (transparentToggle.checked) {
+          pbrResLabel.textContent = "Texture Resolution (Blender RGBA Cutout PBR)";
+        } else {
+          pbrResLabel.textContent = "Texture Resolution (Blender Seamless PBR)";
+        }
+      }
+
+      function updateOptionsSummary() {
+        const nf = normalFormatSelect.value === "directx" ? "DirectX -Y" : "OpenGL +Y";
+        if (state.kind === "custom") {
+          const matTxt = state.customMat === "leaf" ? "Leaf RGBA (6 Maps)" : "Bark (4 Maps + 2×2)";
+          optionsSummary.textContent = `Custom Image · ${matTxt} · ${nf}`;
+          return;
+        }
+        const st = Math.max(4, Math.min(50, parseInt(stepsInput.value, 10) || (state.model === "flux2" ? 20 : 16)));
+        const mLabel = state.model === "flux2" ? "FLUX.2" : "FLUX 3";
+        if (state.kind === "pbr") {
+          const modeTxt = transparentToggle.checked ? "RGBA Cutout" : nf;
+          optionsSummary.textContent = `${mLabel} · Blender ${modeTxt} · ${st} steps`;
+        } else {
+          const up = upsampleToggle.checked ? "Upsampler ON" : "Direct";
+          optionsSummary.textContent = `${mLabel} · ${up} · ${st} steps`;
+        }
+      }
+
+      function setRatio(ratio) {
+        state.ratio = ratio;
+        ratioStrip.querySelectorAll(".ratio-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.ratio === ratio);
+        });
+      }
+
+      function setPbrRes(res) {
+        state.pbrRes = res;
+        pbrResStrip.querySelectorAll(".ratio-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.res === res);
+        });
+        updateGenerateButton();
+      }
+
+      function setModel(model) {
+        state.model = model === "flux2" ? "flux2" : "flux3";
+        modelFlux3Btn.classList.toggle("active", state.model === "flux3");
+        modelFlux2Btn.classList.toggle("active", state.model === "flux2");
+        if (!state.stepsManual) {
+          stepsInput.value = state.model === "flux2" ? "20" : "16";
+        }
+        updateOptionsSummary();
+        updateGenerateButton();
+      }
+
+      function setCustomMat(mat) {
+        state.customMat = mat === "leaf" ? "leaf" : "bark";
+        customBarkBtn.classList.toggle("active", state.customMat === "bark");
+        customLeafBtn.classList.toggle("active", state.customMat === "leaf");
+        updatePbrResLabel();
+        updateOptionsSummary();
+        updateGenerateButton();
+      }
+
+      function setKind(kind) {
+        state.kind = kind;
+        const isPbr = kind === "pbr";
+        const isCustom = kind === "custom";
+        const isImage = !isPbr && !isCustom;
+        modeImageBtn.classList.toggle("active", isImage);
+        modePbrBtn.classList.toggle("active", isPbr);
+        modeCustomBtn.classList.toggle("active", isCustom);
+        modelSectionWrap.style.display = isCustom ? "none" : "block";
+        customUploadWrap.style.display = isCustom ? "block" : "none";
+        promptWrap.style.display = isCustom ? "none" : "block";
+        transparentBox.style.display = isCustom ? "none" : "flex";
+        pbrPresetsWrap.style.display = isPbr ? "block" : "none";
+        imageRatioWrap.style.display = isImage ? "block" : "none";
+        pbrResWrap.style.display = (isPbr || isCustom) ? "block" : "none";
+        optUpsampleRow.style.display = isImage ? "flex" : "none";
+        optNormalRow.style.display = (isPbr || isCustom) ? "flex" : "none";
+        optStepsRow.style.display = isCustom ? "none" : "flex";
+        optSeedRow.style.display = isCustom ? "none" : "flex";
+        promptInput.placeholder = isPbr
+          ? "Describe tree bark, single leaf, leaf cluster, twig atlas, or blossom..."
+          : "Describe what you want to see (e.g. isolated maple leaf on white, golden retriever on beach)...";
+        updatePbrResLabel();
+        updateOptionsSummary();
+        updateGenerateButton();
+      }
+
+      function switchTab(tab) {
+        state.tab = tab;
+        tabCreate.classList.toggle("active", tab === "create");
+        tabHistory.classList.toggle("active", tab === "history");
+        navCreate.classList.toggle("active", tab === "create");
+        navHistory.classList.toggle("active", tab === "history");
+        if (tab === "history") {
+          loadHistory(searchInput.value);
+        }
+      }
+
+      function formatTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+        if (diffSec < 60) return "just now";
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      }
+
+      function setStatusPill(kind, label) {
+        statusPill.className = "pill " + kind;
+        statusText.textContent = label;
+      }
+
+      function updateGenerateButton() {
+        const busy = state.isSubmitting || Boolean(state.activeJobId);
+        generateBtn.disabled = busy;
+        if (state.activeJobId) {
+          generateBtn.textContent = "Generating…";
+        } else if (state.kind === "custom") {
+          const matTag = state.customMat === "leaf" ? "Leaf RGBA" : "Bark";
+          generateBtn.textContent = `Extract ${state.pbrRes.toUpperCase()} ${matTag} PBR Maps`;
+        } else if (state.kind === "pbr") {
+          const cutTag = transparentToggle.checked ? " RGBA" : "";
+          generateBtn.textContent = `Generate ${state.pbrRes.toUpperCase()}${cutTag} Blender PBR`;
+        } else {
+          const rgbaTag = transparentToggle.checked ? " (RGBA)" : "";
+          generateBtn.textContent = `Generate Image${rgbaTag}`;
+        }
+        updateCleanMemButton();
+      }
+
+      function updateDeleteAllButton() {
+        deleteAllBtn.disabled = state.totalSavedCount === 0;
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          errorBanner.style.display = "none";
+          errorBanner.textContent = "";
+          return;
+        }
+        errorBanner.textContent = msg;
+        errorBanner.style.display = "block";
+      }
+
+      function renderMapTabs(container, item, activeMap, onSelect) {
+        const isPbr = item && item.kind === "pbr" && item.maps;
+        if (!isPbr) {
+          container.style.display = "none";
+          container.innerHTML = "";
+          return;
+        }
+        container.style.display = "flex";
+        container.innerHTML = "";
+        MAP_LABELS.forEach(([key, label]) => {
+          if (!item.maps[key]) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "map-tab" + (key === activeMap ? " active" : "");
+          btn.textContent = (key === "albedo" && item.transparent) ? "Color (RGBA)" : label;
+          btn.addEventListener("click", () => onSelect(key));
+          container.appendChild(btn);
+        });
+      }
+
+      function setPreviewMap(mapName) {
+        const item = state.previewItem;
+        if (!item) return;
+        state.previewMap = mapName;
+        const isPbr = item.kind === "pbr" && item.maps && item.maps[mapName];
+        const showChecker = Boolean(item.transparent) && (!isPbr || mapName === "albedo");
+        previewMediaWrap.classList.toggle("checker-bg", showChecker);
+
+        if (isPbr) {
+          const slug = makeMaterialSlug(item.prompt, item.id);
+          const res = String(item.aspect_ratio || "4k").toLowerCase();
+          const suffix = BLENDER_SUFFIX[mapName] || mapName;
+          previewImg.src = `/api/pbr/${item.id}/${mapName}?preview=1`;
+          previewDownload.href = `/api/pbr/${item.id}/${mapName}?download=1`;
+          previewDownload.textContent = `Save ${suffix}`;
+          previewDownload.setAttribute("download", `${slug}_${res}_${suffix}.png`);
+          previewZipBtn.style.display = "inline-flex";
+          previewZipBtn.href = `/api/pbr/${item.id}/bundle.zip`;
+          previewZipBtn.setAttribute("download", `${slug}_${res}_blender_pbr.zip`);
+        } else {
+          previewImg.src = `/api/image/${item.id}`;
+          previewDownload.href = `/api/image/${item.id}?download=1`;
+          previewDownload.textContent = item.transparent ? "Save RGBA" : "Save PNG";
+          previewDownload.setAttribute("download", item.filename);
+          previewZipBtn.style.display = "none";
+        }
+        renderMapTabs(previewMapTabs, item, mapName, setPreviewMap);
+      }
+
+      function renderPreviewItem(item) {
+        state.previewItem = item;
+        if (!item) {
+          previewResult.style.display = "none";
+          previewMapTabs.style.display = "none";
+          previewZipBtn.style.display = "none";
+          if (!state.activeJobId) previewEmpty.style.display = "flex";
+          return;
+        }
+        previewEmpty.style.display = "none";
+        progressBox.style.display = "none";
+        previewResult.style.display = "block";
+        previewCaption.textContent = item.prompt;
+        const firstMap = (item.kind === "pbr" && item.maps && item.maps.albedo) ? "albedo" : null;
+        setPreviewMap(firstMap || "albedo");
+      }
+
+      function renderProgress(job) {
+        previewEmpty.style.display = "none";
+        previewResult.style.display = "none";
+        progressBox.style.display = "flex";
+        let label = STAGE_LABELS[job.stage] || "Working…";
+        if ((job.stage === "sampling" || job.stage === "seamless") && job.max_steps > 0 && job.step > 0) {
+          const prefix = job.stage === "seamless" ? "Seam heal step" : "Sampling step";
+          label = `${prefix} ${job.step} / ${job.max_steps}`;
+          progressFill.classList.remove("indeterminate");
+          const pct = Math.max(5, Math.min(100, Math.round((job.step / job.max_steps) * 100)));
+          progressFill.style.width = `${pct}%`;
+        } else {
+          progressFill.classList.add("indeterminate");
+          progressFill.style.width = "38%";
+        }
+        progressStage.textContent = label;
+        progressTime.textContent = `${Number(job.elapsed_sec || 0).toFixed(1)}s`;
+        progressPrompt.textContent = job.prompt || "";
+      }
+
+      function renderRecentStrip(items) {
+        const top = items.slice(0, 6);
+        if (!top.length) {
+          recentSection.style.display = "none";
+          return;
+        }
+        recentSection.style.display = "block";
+        recentStrip.innerHTML = "";
+        top.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "recent-thumb" + (item.transparent ? " checker-bg" : "");
+          btn.title = item.prompt;
+          const img = document.createElement("img");
+          img.src = `/api/thumb/${item.id}`;
+          img.alt = item.prompt;
+          img.loading = "lazy";
+          btn.appendChild(img);
+          btn.addEventListener("click", () => openModal(item));
+          recentStrip.appendChild(btn);
+        });
+      }
+
+      function renderHistoryGrid(items) {
+        historyGrid.innerHTML = "";
+        if (!items.length) {
+          historyEmpty.style.display = "block";
+          return;
+        }
+        historyEmpty.style.display = "none";
+        items.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "h-card";
+
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "h-img-wrap" + (item.transparent ? " checker-bg" : "");
+          const img = document.createElement("img");
+          img.src = `/api/thumb/${item.id}`;
+          img.alt = item.prompt;
+          img.loading = "lazy";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "h-del-btn";
+          delBtn.setAttribute("aria-label", "Delete image");
+          delBtn.title = "Delete image";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            deleteSingleItem(item);
+          });
+          imgWrap.append(img, delBtn);
+          if (item.kind === "pbr" || item.transparent) {
+            const badge = document.createElement("span");
+            badge.className = "h-badge";
+            badge.textContent = item.kind === "pbr"
+              ? `PBR ${item.aspect_ratio}${item.transparent ? " · RGBA" : ""}`
+              : "RGBA";
+            imgWrap.appendChild(badge);
+          }
+
+          const body = document.createElement("div");
+          body.className = "h-body";
+          const p = document.createElement("div");
+          p.className = "h-prompt";
+          p.textContent = item.prompt;
+
+          const meta = document.createElement("div");
+          meta.className = "h-meta";
+          const left = document.createElement("span");
+          const modelShort = item.model === "custom" ? "Custom" : (item.model === "flux2" ? "FLUX.2" : "FLUX 3");
+          left.textContent = `${item.aspect_ratio} · ${modelShort}`;
+          const right = document.createElement("span");
+          right.textContent = formatTime(item.created_at);
+          meta.append(left, right);
+
+          body.append(p, meta);
+          card.append(imgWrap, body);
+          card.addEventListener("click", () => openModal(item));
+          historyGrid.appendChild(card);
+        });
+      }
+
+      async function fetchJson(url, options) {
+        const resp = await fetch(url, options);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
+        return data;
+      }
+
+      async function loadHistory(query = "") {
+        try {
+          const qs = new URLSearchParams({ limit: "60", offset: "0" });
+          if (query && query.trim()) qs.set("q", query.trim());
+          const data = await fetchJson(`/api/history?${qs.toString()}`);
+          state.historyItems = data.items || [];
+          state.historyTotal = data.total ?? state.historyItems.length;
+          if (!query.trim()) {
+            state.recentItems = state.historyItems;
+            state.totalSavedCount = state.historyTotal;
+            countPill.textContent = `${state.totalSavedCount} saved`;
+            updateDeleteAllButton();
+            renderRecentStrip(state.historyItems);
+            if (!state.activeJobId && !state.previewItem && state.historyItems.length) {
+              renderPreviewItem(state.historyItems[0]);
+            }
+          }
+          renderHistoryGrid(state.historyItems);
+        } catch (err) {
+          console.error("Failed to load history:", err);
+        }
+      }
+
+      function stopPolling() {
+        if (state.pollTimer) {
+          clearTimeout(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+
+      function setActiveJob(jobId) {
+        state.activeJobId = jobId;
+        if (jobId) {
+          localStorage.setItem("flux3_active_job_id", jobId);
+        } else {
+          localStorage.removeItem("flux3_active_job_id");
+        }
+        updateGenerateButton();
+      }
+
+      async function refreshStatusOnce() {
+        try {
+          const st = await fetchJson("/api/status");
+          updateVramDisplay(st.gpu_used_mb, st.gpu_total_mb);
+        } catch (e) {}
+      }
+
+      async function pollJob(jobId) {
+        stopPolling();
+        if (!jobId) return;
+        try {
+          const job = await fetchJson(`/api/job/${jobId}`);
+          if (job.status === "done") {
+            setActiveJob(null);
+            setStatusPill("ok", "Ready");
+            showError(null);
+            if (job.result) {
+              renderPreviewItem(job.result);
+            }
+            refreshStatusOnce();
+            await loadHistory(state.tab === "history" ? searchInput.value : "");
+            return;
+          }
+          if (job.status === "error") {
+            setActiveJob(null);
+            setStatusPill("ok", "Ready");
+            progressBox.style.display = "none";
+            if (state.previewItem) renderPreviewItem(state.previewItem);
+            else previewEmpty.style.display = "flex";
+            showError(job.error || "Generation failed");
+            refreshStatusOnce();
+            return;
+          }
+          setStatusPill("busy", "Generating");
+          renderProgress(job);
+          state.pollTimer = setTimeout(() => pollJob(jobId), 750);
+        } catch (err) {
+          if (String(err.message).includes("404") || String(err.message).includes("not found")) {
+            setActiveJob(null);
+            progressBox.style.display = "none";
+            if (state.previewItem) renderPreviewItem(state.previewItem);
+            else previewEmpty.style.display = "flex";
+            return;
+          }
+          setStatusPill("off", "Reconnecting");
+          state.pollTimer = setTimeout(() => pollJob(jobId), 1500);
+        }
+      }
+
+      async function syncStatus() {
+        try {
+          const st = await fetchJson("/api/status");
+          state.totalSavedCount = st.history_count ?? 0;
+          countPill.textContent = `${state.totalSavedCount} saved`;
+          updateVramDisplay(st.gpu_used_mb, st.gpu_total_mb);
+          updateDeleteAllButton();
+          if (st.active_job && st.active_job.job_id) {
+            setActiveJob(st.active_job.job_id);
+            setStatusPill("busy", "Generating");
+            pollJob(st.active_job.job_id);
+            return;
+          }
+          if (state.activeJobId) {
+            pollJob(state.activeJobId);
+            return;
+          }
+          setStatusPill("ok", st.comfy_ready ? "Ready" : "Idle");
+        } catch (err) {
+          setStatusPill("off", "Offline");
+        }
+      }
+
+      function setModalMap(mapName) {
+        const item = state.currentModalItem;
+        if (!item) return;
+        state.modalMap = mapName;
+        const isPbr = item.kind === "pbr" && item.maps && item.maps[mapName];
+        const showChecker = Boolean(item.transparent) && (!isPbr || mapName === "albedo");
+        modalImgWrap.classList.toggle("checker-bg", showChecker);
+
+        if (isPbr) {
+          const slug = makeMaterialSlug(item.prompt, item.id);
+          const res = String(item.aspect_ratio || "4k").toLowerCase();
+          const suffix = BLENDER_SUFFIX[mapName] || mapName;
+          modalImg.src = `/api/pbr/${item.id}/${mapName}?preview=1`;
+          modalDownloadBtn.href = `/api/pbr/${item.id}/${mapName}?download=1`;
+          modalDownloadBtn.textContent = `Save ${suffix}`;
+          modalDownloadBtn.setAttribute("download", `${slug}_${res}_${suffix}.png`);
+          modalZipBtn.style.display = "flex";
+          modalZipBtn.href = `/api/pbr/${item.id}/bundle.zip`;
+          modalZipBtn.setAttribute("download", `${slug}_${res}_blender_pbr.zip`);
+        } else {
+          modalImg.src = `/api/image/${item.id}`;
+          modalDownloadBtn.href = `/api/image/${item.id}?download=1`;
+          modalDownloadBtn.textContent = item.transparent ? "Download RGBA" : "Download";
+          modalDownloadBtn.setAttribute("download", item.filename);
+          modalZipBtn.style.display = "none";
+        }
+        renderMapTabs(modalMapTabs, item, mapName, setModalMap);
+      }
+
+      function openModal(item) {
+        state.currentModalItem = item;
+        modalPrompt.textContent = item.prompt;
+        copyPromptBtn.textContent = "Copy";
+
+        modalChips.innerHTML = "";
+        const chips = [
+          item.kind === "pbr" ? (item.transparent ? "Blender Cutout PBR" : "Blender Seamless PBR") : null,
+          item.transparent ? "Transparent RGBA" : null,
+          item.model === "custom" ? "Custom Photo" : (item.model === "flux2" ? "FLUX.2 [dev] 32B" : "FLUX 3 Klein"),
+          `${item.width}×${item.height}`,
+          `${item.steps} steps`,
+          `seed ${item.seed}`,
+          item.duration_sec != null ? `${item.duration_sec}s` : null,
+          formatTime(item.created_at),
+        ].filter(Boolean);
+        chips.forEach((text) => {
+          const s = document.createElement("span");
+          s.className = "chip";
+          s.textContent = text;
+          modalChips.appendChild(s);
+        });
+
+        if (item.upsampled_prompt) {
+          modalUpsampledWrap.style.display = "block";
+          modalUpsampledWrap.open = false;
+          modalUpsampled.textContent = item.upsampled_prompt;
+        } else {
+          modalUpsampledWrap.style.display = "none";
+          modalUpsampled.textContent = "";
+        }
+
+        setModalMap("albedo");
+        detailModal.classList.add("open");
+      }
+
+      function closeModal() {
+        detailModal.classList.remove("open");
+        state.currentModalItem = null;
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+
+      // Event Listeners
+      modeImageBtn.addEventListener("click", () => setKind("image"));
+      modePbrBtn.addEventListener("click", () => setKind("pbr"));
+      modeCustomBtn.addEventListener("click", () => setKind("custom"));
+      customBarkBtn.addEventListener("click", () => setCustomMat("bark"));
+      customLeafBtn.addEventListener("click", () => setCustomMat("leaf"));
+      normalFormatSelect.addEventListener("change", updateOptionsSummary);
+      customFileInput.addEventListener("change", () => {
+        const f = customFileInput.files && customFileInput.files[0];
+        if (f) {
+          const objUrl = URL.createObjectURL(f);
+          customPreviewImg.src = objUrl;
+          customPreviewImg.style.display = "block";
+        } else {
+          customPreviewImg.style.display = "none";
+          customPreviewImg.src = "";
+        }
+      });
+      modelFlux3Btn.addEventListener("click", () => setModel("flux3"));
+      modelFlux2Btn.addEventListener("click", () => setModel("flux2"));
+
+      cleanMemBtn.addEventListener("click", async () => {
+        if (cleanMemBtn.disabled) return;
+        state.isCleaningMem = true;
+        updateCleanMemButton();
+        try {
+          const res = await fetchJson("/api/free", { method: "POST" });
+          updateVramDisplay(res.after_mb, res.total_mb);
+          if (res.freed_mb != null && res.freed_mb >= 64) {
+            showToast(`Freed ${(res.freed_mb / 1024).toFixed(1)} GB VRAM · Now ${(res.after_mb / 1024).toFixed(1)} GB used`);
+          } else if (res.after_mb != null) {
+            showToast(`GPU memory clean · ${(res.after_mb / 1024).toFixed(1)} / ${(res.total_mb / 1024).toFixed(0)} GB used`);
+          } else {
+            showToast("Requested GPU memory cleanup");
+          }
+        } catch (err) {
+          showToast("Clean Mem failed: " + err.message);
+        } finally {
+          state.isCleaningMem = false;
+          updateCleanMemButton();
+        }
+      });
+
+      presetStrip.addEventListener("click", (e) => {
+        const chip = e.target.closest(".preset-chip");
+        if (!chip) return;
+        promptInput.value = chip.dataset.prompt || "";
+        state.transparentManualOverride = false;
+        if (chip.dataset.transparent === "1") {
+          transparentToggle.checked = true;
+          autoLeavesHint.style.display = "inline-block";
+          autoLeavesHint.textContent = "Cutout RGBA ON";
+        } else {
+          syncAutoLeavesFromPrompt();
+        }
+        autoResizePrompt();
+        updatePbrResLabel();
+        updateOptionsSummary();
+        updateGenerateButton();
+        promptInput.focus();
+      });
+
+      promptInput.addEventListener("input", () => {
+        autoResizePrompt();
+        syncAutoLeavesFromPrompt();
+        updateGenerateButton();
+      });
+
+      clearPromptBtn.addEventListener("click", () => {
+        promptInput.value = "";
+        state.transparentManualOverride = false;
+        transparentToggle.checked = false;
+        autoLeavesHint.style.display = "none";
+        autoResizePrompt();
+        updatePbrResLabel();
+        updateOptionsSummary();
+        updateGenerateButton();
+        promptInput.focus();
+      });
+
+      transparentToggle.addEventListener("change", () => {
+        state.transparentManualOverride = true;
+        autoLeavesHint.style.display = "none";
+        updatePbrResLabel();
+        updateOptionsSummary();
+        updateGenerateButton();
+      });
+
+      ratioStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest(".ratio-pill");
+        if (btn) setRatio(btn.dataset.ratio);
+      });
+      pbrResStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest(".ratio-pill");
+        if (btn) setPbrRes(btn.dataset.res);
+      });
+
+      upsampleToggle.addEventListener("change", updateOptionsSummary);
+      stepsInput.addEventListener("input", () => {
+        state.stepsManual = true;
+        updateOptionsSummary();
+      });
+
+      navCreate.addEventListener("click", () => switchTab("create"));
+      navHistory.addEventListener("click", () => switchTab("history"));
+      viewAllBtn.addEventListener("click", () => switchTab("history"));
+
+      previewImg.addEventListener("click", () => {
+        if (state.previewItem) openModal(state.previewItem);
+      });
+
+      searchInput.addEventListener("input", () => {
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(() => loadHistory(searchInput.value), 250);
+      });
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      copyPromptBtn.addEventListener("click", async () => {
+        if (!state.currentModalItem) return;
+        try {
+          await copyText(state.currentModalItem.prompt);
+          copyPromptBtn.textContent = "Copied";
+          setTimeout(() => { copyPromptBtn.textContent = "Copy"; }, 1400);
+        } catch (err) {
+          copyPromptBtn.textContent = "Failed";
+        }
+      });
+
+      modalReuseBtn.addEventListener("click", () => {
+        const item = state.currentModalItem;
+        if (!item) return;
+        setKind(item.kind === "pbr" ? "pbr" : "image");
+        state.stepsManual = true;
+        setModel(item.model || "flux3");
+        promptInput.value = item.prompt;
+        autoResizePrompt();
+        transparentToggle.checked = Boolean(item.transparent);
+        state.transparentManualOverride = true;
+        autoLeavesHint.style.display = "none";
+        if (item.kind === "pbr") {
+          const res = String(item.aspect_ratio || "4k").toLowerCase();
+          if (["4k", "2k", "1k"].includes(res)) setPbrRes(res);
+        } else {
+          if (ratioStrip.querySelector(`[data-ratio="${item.aspect_ratio}"]`)) {
+            setRatio(item.aspect_ratio);
+          }
+          upsampleToggle.checked = item.mode !== "direct";
+        }
+        stepsInput.value = String(item.steps || (state.model === "flux2" ? 20 : 16));
+        seedInput.value = "";
+        updatePbrResLabel();
+        updateOptionsSummary();
+        updateGenerateButton();
+        closeModal();
+        switchTab("create");
+        promptInput.focus();
+      });
+
+      async function deleteSingleItem(item) {
+        if (!item) return;
+        if (!confirm("Delete this image from history?")) return;
+        try {
+          await fetchJson(`/api/history/${item.id}`, { method: "DELETE" });
+          const deletedId = item.id;
+          if (state.currentModalItem && state.currentModalItem.id === deletedId) {
+            closeModal();
+          }
+          if (state.previewItem && state.previewItem.id === deletedId) {
+            state.previewItem = null;
+          }
+          await loadHistory("");
+          if (searchInput.value.trim()) {
+            await loadHistory(searchInput.value);
+          }
+          if (!state.activeJobId) {
+            if (!state.previewItem && state.recentItems.length) {
+              renderPreviewItem(state.recentItems[0]);
+            } else if (!state.previewItem) {
+              renderPreviewItem(null);
+            }
+          }
+        } catch (err) {
+          alert("Delete failed: " + err.message);
+        }
+      }
+
+      previewDeleteBtn.addEventListener("click", () => {
+        if (state.previewItem) deleteSingleItem(state.previewItem);
+      });
+
+      modalDeleteBtn.addEventListener("click", () => {
+        if (state.currentModalItem) deleteSingleItem(state.currentModalItem);
+      });
+
+      deleteAllBtn.addEventListener("click", async () => {
+        if (state.totalSavedCount === 0) return;
+        if (!confirm(`Delete all ${state.totalSavedCount} saved images permanently?`)) return;
+        deleteAllBtn.disabled = true;
+        try {
+          await fetchJson("/api/history", { method: "DELETE" });
+          if (state.currentModalItem) closeModal();
+          state.previewItem = null;
+          searchInput.value = "";
+          await loadHistory("");
+          if (!state.activeJobId) {
+            renderPreviewItem(null);
+          }
+        } catch (err) {
+          alert("Delete all failed: " + err.message);
+        } finally {
+          updateDeleteAllButton();
+        }
+      });
+
+      genForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.kind === "custom") {
+          const file = customFileInput.files && customFileInput.files[0];
+          const urlVal = customUrlInput.value.trim();
+          if (!file && !urlVal) {
+            showError("Please choose an image file or paste an image URL.");
+            return;
+          }
+          showError(null);
+          state.isSubmitting = true;
+          updateGenerateButton();
+          try {
+            const fd = new FormData();
+            if (file) fd.append("file", file);
+            else fd.append("image_url", urlVal);
+            fd.append("material_type", state.customMat);
+            fd.append("resolution", state.pbrRes);
+            fd.append("normal_format", normalFormatSelect.value);
+            const labelVal = customLabelInput.value.trim();
+            if (labelVal) fd.append("label", labelVal);
+            const res = await fetchJson("/api/pbr/from-image", {
+              method: "POST",
+              body: fd,
+            });
+            setActiveJob(res.job_id);
+            setStatusPill("busy", "Generating");
+            renderProgress({
+              stage: "marigold",
+              step: 0,
+              max_steps: 1,
+              elapsed_sec: 0,
+              prompt: labelVal || (file ? file.name : urlVal),
+            });
+            pollJob(res.job_id);
+          } catch (err) {
+            showError(err.message);
+          } finally {
+            state.isSubmitting = false;
+            updateGenerateButton();
+          }
+          return;
+        }
+        const prompt = promptInput.value.trim();
+        if (!prompt) {
+          showError("Please enter a prompt.");
+          promptInput.focus();
+          return;
+        }
+        showError(null);
+        state.isSubmitting = true;
+        updateGenerateButton();
+        try {
+          const defaultSteps = state.model === "flux2" ? 20 : 16;
+          const steps = Math.max(4, Math.min(50, parseInt(stepsInput.value, 10) || defaultSteps));
+          const seedRaw = seedInput.value.trim();
+          const payload = {
+            kind: state.kind,
+            model: state.model,
+            transparent: Boolean(transparentToggle.checked),
+            prompt,
+            aspect_ratio: state.ratio,
+            resolution: state.pbrRes,
+            normal_format: normalFormatSelect.value,
+            upsample: state.kind === "pbr" ? true : upsampleToggle.checked,
+            steps,
+            seed: seedRaw === "" ? null : parseInt(seedRaw, 10),
+          };
+          const res = await fetchJson("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          setActiveJob(res.job_id);
+          setStatusPill("busy", "Generating");
+          renderProgress({ stage: "queued", step: 0, max_steps: steps, elapsed_sec: 0, prompt });
+          pollJob(res.job_id);
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          state.isSubmitting = false;
+          updateGenerateButton();
+        }
+      });
+
+      // Init
+      updateOptionsSummary();
+      updateGenerateButton();
+      loadHistory("");
+      syncStatus();
+    })();
+  </script>
+</body>
+</html>

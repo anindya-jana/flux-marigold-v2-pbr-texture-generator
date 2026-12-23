@@ -1,0 +1,830 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load FLUX.2 [dev] FP8"
+    },
+    "inputs": {
+      "unet_name": "flux2_dev_fp8mixed.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Mistral 3 Small 24B FP8 (FLUX.2)"
+    },
+    "inputs": {
+      "clip_name": "mistral_3_small_flux2_fp8.safetensors",
+      "type": "flux2",
+      "device": "default"
+    }
+  },
+  "7": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "FLUX.2 VAE"
+    },
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "10": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Prompt Upsampler (Qwen3.5 w4a8)"
+    },
+    "inputs": {
+      "clip_name": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+      "type": "flux3",
+      "device": "default"
+    }
+  },
+  "11": {
+    "class_type": "TextGenerateV2",
+    "_meta": {
+      "title": "Upsample PBR Prompt"
+    },
+    "inputs": {
+      "clip": [
+        "10",
+        0
+      ],
+      "prompt": "",
+      "max_length": 1024,
+      "system_prompt": "You are the prompt upsampler of a 3D foliage texture and alpha cutout generator. Expand the user's short botanical or leaf request into ONE detailed, self-contained caption describing an isolated top-down botanical studio photograph on a pure solid white backdrop for transparent PNG extraction. Output only the caption, with no greetings, explanations, Markdown, headings, JSON, or quotes.\n\nStrict composition rules:\n- Subject Isolation & Borders: place all leaves, twigs, stems, or foliage cleanly inside the central 75% of the square frame with a wide, unbroken pure matte white (#FFFFFF) margin around all four edges; NO leaf tips or stems cropped by or touching the frame borders.\n- Background & Lighting: solid seamless flat pure white studio lightbox backdrop (#FFFFFF), 100% uniform shadowless top-and-bottom diffused studio lighting, zero cast shadows, zero contact shadows, zero drop shadows, zero gradient or gray vignette on the backdrop.\n- Viewpoint & Surface Detail: strictly perpendicular 90-degree flat overhead orthographic flat-lay directly facing the leaves' top surfaces. Specify crisp botanical midribs, secondary veins, serrated or lobed leaf margins, natural chlorophyll variations, spots, stems, dewless matte/satin cuticle, and razor-sharp focus edge-to-edge with zero bokeh or depth-of-field blur. Typical length 80 to 160 words.\n\nOutput only the caption.\n",
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.85,
+      "sampling_mode.top_k": 64,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.presence_penalty": 0.0,
+      "sampling_mode.seed": 42,
+      "thinking": false,
+      "use_default_template": true,
+      "mtp": "off"
+    }
+  },
+  "13": {
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "Capture Upsampled PBR Prompt"
+    },
+    "inputs": {
+      "source": [
+        "11",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positive Prompt"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": [
+        "11",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "FluxGuidance",
+    "_meta": {
+      "title": "FluxGuidance (4.0)"
+    },
+    "inputs": {
+      "conditioning": [
+        "3",
+        0
+      ],
+      "guidance": 4.0
+    }
+  },
+  "5": {
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "Latent 1024x1024"
+    },
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "6": {
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "FLUX.2 Sample Pass 1"
+    },
+    "inputs": {
+      "noise": [
+        "15",
+        0
+      ],
+      "guider": [
+        "14",
+        0
+      ],
+      "sampler": [
+        "16",
+        0
+      ],
+      "sigmas": [
+        "17",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decode Pass 1"
+    },
+    "inputs": {
+      "samples": [
+        "6",
+        0
+      ],
+      "vae": [
+        "7",
+        0
+      ]
+    }
+  },
+  "31": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Qwen Image Edit 2509 (Marigold V2)"
+    },
+    "inputs": {
+      "unet_name": "qwen_image_edit_2509_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "32": {
+    "class_type": "DisableNoise",
+    "_meta": {
+      "title": "Disable Noise"
+    },
+    "inputs": {}
+  },
+  "33": {
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "Euler Sampler"
+    },
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "34": {
+    "class_type": "ManualSigmas",
+    "_meta": {
+      "title": "1-Step Sigmas"
+    },
+    "inputs": {
+      "sigmas": "0.5, 0"
+    }
+  },
+  "40": {
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Marigold V2 LoRA (albedo)"
+    },
+    "inputs": {
+      "model": [
+        "31",
+        0
+      ],
+      "lora_name": "marigold_v2_albedo.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "41": {
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "Marigold V2 AuraFlow (albedo)"
+    },
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "shift": 1.73,
+      "sampling": "img_to_img_velocity"
+    }
+  },
+  "42": {
+    "class_type": "ConditioningLoader",
+    "_meta": {
+      "title": "Marigold V2 Cond (albedo)"
+    },
+    "inputs": {
+      "conditioning_name": "marigold_v2_albedo_conditioning.safetensors"
+    }
+  },
+  "43": {
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Marigold V2 Guider (albedo)"
+    },
+    "inputs": {
+      "model": [
+        "41",
+        0
+      ],
+      "conditioning": [
+        "42",
+        0
+      ]
+    }
+  },
+  "44": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Marigold V2 VAE (albedo)"
+    },
+    "inputs": {
+      "vae_name": "marigold_v2_albedo_vae.safetensors"
+    }
+  },
+  "45": {
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Marigold V2 Encode (albedo)"
+    },
+    "inputs": {
+      "pixels": [
+        "8",
+        0
+      ],
+      "vae": [
+        "44",
+        0
+      ]
+    }
+  },
+  "46": {
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Marigold V2 Sample (albedo)"
+    },
+    "inputs": {
+      "noise": [
+        "32",
+        0
+      ],
+      "guider": [
+        "43",
+        0
+      ],
+      "sampler": [
+        "33",
+        0
+      ],
+      "sigmas": [
+        "34",
+        0
+      ],
+      "latent_image": [
+        "45",
+        0
+      ]
+    }
+  },
+  "47": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Marigold V2 Decode (albedo)"
+    },
+    "inputs": {
+      "samples": [
+        "46",
+        0
+      ],
+      "vae": [
+        "44",
+        0
+      ]
+    }
+  },
+  "48": {
+    "class_type": "MarigoldV2PostProcess",
+    "_meta": {
+      "title": "Marigold V2 PostProcess (albedo)"
+    },
+    "inputs": {
+      "image": [
+        "47",
+        0
+      ],
+      "prediction": "albedo"
+    }
+  },
+  "50": {
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Marigold V2 LoRA (normals)"
+    },
+    "inputs": {
+      "model": [
+        "31",
+        0
+      ],
+      "lora_name": "marigold_v2_normals.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "51": {
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "Marigold V2 AuraFlow (normals)"
+    },
+    "inputs": {
+      "model": [
+        "50",
+        0
+      ],
+      "shift": 1.73,
+      "sampling": "img_to_img_velocity"
+    }
+  },
+  "52": {
+    "class_type": "ConditioningLoader",
+    "_meta": {
+      "title": "Marigold V2 Cond (normals)"
+    },
+    "inputs": {
+      "conditioning_name": "marigold_v2_normals_conditioning.safetensors"
+    }
+  },
+  "53": {
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Marigold V2 Guider (normals)"
+    },
+    "inputs": {
+      "model": [
+        "51",
+        0
+      ],
+      "conditioning": [
+        "52",
+        0
+      ]
+    }
+  },
+  "54": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Marigold V2 VAE (normals)"
+    },
+    "inputs": {
+      "vae_name": "marigold_v2_normals_vae.safetensors"
+    }
+  },
+  "55": {
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Marigold V2 Encode (normals)"
+    },
+    "inputs": {
+      "pixels": [
+        "8",
+        0
+      ],
+      "vae": [
+        "54",
+        0
+      ]
+    }
+  },
+  "56": {
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "Marigold V2 Sample (normals)"
+    },
+    "inputs": {
+      "noise": [
+        "32",
+        0
+      ],
+      "guider": [
+        "53",
+        0
+      ],
+      "sampler": [
+        "33",
+        0
+      ],
+      "sigmas": [
+        "34",
+        0
+      ],
+      "latent_image": [
+        "55",
+        0
+      ]
+    }
+  },
+  "57": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Marigold V2 Decode (normals)"
+    },
+    "inputs": {
+      "samples": [
+        "56",
+        0
+      ],
+      "vae": [
+        "54",
+        0
+      ]
+    }
+  },
+  "58": {
+    "class_type": "MarigoldV2PostProcess",
+    "_meta": {
+      "title": "Marigold V2 PostProcess (normals)"
+    },
+    "inputs": {
+      "image": [
+        "57",
+        0
+      ],
+      "prediction": "normals"
+    }
+  },
+  "71": {
+    "class_type": "UpscaleModelLoader",
+    "_meta": {
+      "title": "Load 4x-PBRify DAT2 V1"
+    },
+    "inputs": {
+      "model_name": "PBRify/4x-PBRify_UpscalerDAT2_V1.pth"
+    }
+  },
+  "72": {
+    "class_type": "ImageUpscaleWithModel",
+    "_meta": {
+      "title": "4x Upscale Albedo"
+    },
+    "inputs": {
+      "upscale_model": [
+        "71",
+        0
+      ],
+      "image": [
+        "48",
+        0
+      ]
+    }
+  },
+  "74": {
+    "class_type": "ImageResizeSquare",
+    "_meta": {
+      "title": "Target Resolution (1K/2K/4K)"
+    },
+    "inputs": {
+      "image": [
+        "72",
+        0
+      ],
+      "size": 4096
+    }
+  },
+  "76": {
+    "class_type": "UpscaleModelLoader",
+    "_meta": {
+      "title": "Load 1x-PBRify NormalV3"
+    },
+    "inputs": {
+      "model_name": "PBRify/1x-PBRify_NormalV3.pth"
+    }
+  },
+  "77": {
+    "class_type": "ImageUpscaleWithModel",
+    "_meta": {
+      "title": "Extract 4K Micro Normal"
+    },
+    "inputs": {
+      "upscale_model": [
+        "76",
+        0
+      ],
+      "image": [
+        "74",
+        0
+      ]
+    }
+  },
+  "79": {
+    "class_type": "NormalBlendMacroMicro",
+    "_meta": {
+      "title": "Blend Marigold Macro + PBRify Micro Normal"
+    },
+    "inputs": {
+      "macro_normal": [
+        "58",
+        0
+      ],
+      "micro_normal": [
+        "77",
+        0
+      ],
+      "micro_strength": 0.65,
+      "blur_sigma": 12.0,
+      "flip_macro_y": false
+    }
+  },
+  "80": {
+    "class_type": "NormalMapFlipY",
+    "_meta": {
+      "title": "OpenGL/DirectX Normal Format"
+    },
+    "inputs": {
+      "normal": [
+        "79",
+        0
+      ],
+      "flip_y": false
+    }
+  },
+  "81": {
+    "class_type": "UpscaleModelLoader",
+    "_meta": {
+      "title": "Load 1x-PBRify Height"
+    },
+    "inputs": {
+      "model_name": "PBRify/1x-PBRify_Height.pth"
+    }
+  },
+  "82": {
+    "class_type": "ImageUpscaleWithModel",
+    "_meta": {
+      "title": "Extract 4K Micro Height"
+    },
+    "inputs": {
+      "upscale_model": [
+        "81",
+        0
+      ],
+      "image": [
+        "74",
+        0
+      ]
+    }
+  },
+  "84": {
+    "class_type": "NormalToHeightPeriodic",
+    "_meta": {
+      "title": "Periodic FFT Normal + Micro Height Displacement"
+    },
+    "inputs": {
+      "normal": [
+        "79",
+        0
+      ],
+      "micro_height": [
+        "82",
+        0
+      ],
+      "normal_weight": 0.55,
+      "low_freq_reg": 0.0004
+    }
+  },
+  "85": {
+    "class_type": "UpscaleModelLoader",
+    "_meta": {
+      "title": "Load 1x-PBRify RoughnessV2"
+    },
+    "inputs": {
+      "model_name": "PBRify/1x-PBRify_RoughnessV2.pth"
+    }
+  },
+  "86": {
+    "class_type": "ImageUpscaleWithModel",
+    "_meta": {
+      "title": "Extract 4K Roughness"
+    },
+    "inputs": {
+      "upscale_model": [
+        "85",
+        0
+      ],
+      "image": [
+        "74",
+        0
+      ]
+    }
+  },
+  "88": {
+    "class_type": "BiRefNetMatting",
+    "_meta": {
+      "title": "BiRefNet HR Matting (Transparent RGBA)"
+    },
+    "inputs": {
+      "image": [
+        "74",
+        0
+      ],
+      "model_dir": "BiRefNet_HR-matting",
+      "infer_size": 2048,
+      "fg_refine": true,
+      "alpha_low_clip": 0.05,
+      "alpha_high_clip": 0.98
+    }
+  },
+  "90": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save RGBA Color"
+    },
+    "inputs": {
+      "images": [
+        "88",
+        0
+      ],
+      "filename_prefix": "pbr_albedo"
+    }
+  },
+  "91": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Normal"
+    },
+    "inputs": {
+      "images": [
+        "89",
+        0
+      ],
+      "filename_prefix": "pbr_normal"
+    }
+  },
+  "92": {
+    "class_type": "SaveImageAdvanced",
+    "_meta": {
+      "title": "Save 16-bit Blender Displacement"
+    },
+    "inputs": {
+      "images": [
+        "89",
+        1
+      ],
+      "filename_prefix": "pbr_displacement",
+      "format": "png",
+      "format.bit_depth": "16-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "grayscale (1 channel)"
+    }
+  },
+  "93": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Roughness"
+    },
+    "inputs": {
+      "images": [
+        "89",
+        2
+      ],
+      "filename_prefix": "pbr_roughness"
+    }
+  },
+  "14": {
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "FLUX.2 BasicGuider"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "conditioning": [
+        "4",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Pass 1 Noise"
+    },
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "16": {
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "Euler Sampler"
+    },
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "17": {
+    "class_type": "Flux2Scheduler",
+    "_meta": {
+      "title": "FLUX.2 Scheduler Pass 1"
+    },
+    "inputs": {
+      "steps": 20,
+      "width": 1024,
+      "height": 1024
+    }
+  },
+  "89": {
+    "class_type": "MaskPBRMapsForCutout",
+    "_meta": {
+      "title": "Mask PBR Maps For Cutout"
+    },
+    "inputs": {
+      "normal": [
+        "80",
+        0
+      ],
+      "displacement": [
+        "84",
+        0
+      ],
+      "roughness": [
+        "86",
+        0
+      ],
+      "alpha_mask": [
+        "88",
+        2
+      ],
+      "edge_dilate_px": 16
+    }
+  },
+  "95": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Alpha Mask"
+    },
+    "inputs": {
+      "images": [
+        "88",
+        1
+      ],
+      "filename_prefix": "pbr_alpha"
+    }
+  },
+  "97": {
+    "class_type": "GenerateFoliageTranslucency",
+    "_meta": {
+      "title": "Generate Foliage Translucency"
+    },
+    "inputs": {
+      "albedo": [
+        "88",
+        0
+      ],
+      "displacement": [
+        "89",
+        1
+      ],
+      "roughness": [
+        "89",
+        2
+      ],
+      "alpha_mask": [
+        "88",
+        2
+      ],
+      "strength": 0.78,
+      "vein_occlusion": 0.45,
+      "wood_suppression": 0.85,
+      "edge_dilate_px": 16
+    }
+  },
+  "98": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Translucency"
+    },
+    "inputs": {
+      "images": [
+        "97",
+        0
+      ],
+      "filename_prefix": "pbr_translucency"
+    }
+  }
+}
